@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="zh-CN" class="pae-theme-light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI可视化负载分析平台</title>
+<link rel="stylesheet" href="shell.css">
+<script>
+(function () {
+  try {
+    var t = localStorage.getItem('paeTheme');
+    var dark = t === 'dark';
+    document.documentElement.classList.add(dark ? 'pae-theme-dark' : 'pae-theme-light');
+    document.documentElement.classList.toggle('dark', dark);
+    if (localStorage.getItem('paeNavCollapsed') === '1') {
+      document.documentElement.classList.add('nav-collapsed');
+    }
+    if (localStorage.getItem('paeChatCollapsed') === '1') {
+      document.documentElement.classList.add('chat-collapsed');
+    }
+    var cw = parseInt(localStorage.getItem('paeChatW'), 10);
+    if (cw >= 240 && cw <= 900) {
+      document.documentElement.style.setProperty('--chat-w', cw + 'px');
+    }
+  } catch (e) {
+    document.documentElement.classList.add('pae-theme-light');
+  }
+})();
+</script>
+</head>
+<body>
+<div id="pae-shell">
+<aside id="pae-nav">
+  <div class="nav-brand">
+    <div class="nav-logo-mark">AI</div>
+    <div>
+      <div class="nav-logo-title">可视化负载分析</div>
+      <div class="nav-logo-sub">平台</div>
+    </div>
+  </div>
+  <a class="nav-btn is-active" id="nav-home" href="#home" data-page="home">工作台</a>
+  <div class="nav-section" aria-hidden="true"></div>
+  <a class="nav-btn" id="nav-workload-analysis" href="#workload-analysis" data-page="workload-analysis">AI负载分析</a>
+  <a class="nav-btn" id="nav-kv-calculator" href="#kv-calculator" data-page="kv-calculator">显存计算</a>
+  <a class="nav-btn" id="nav-vllm-scheduler" href="#vllm-scheduler" data-page="vllm-scheduler">调度仿真</a>
+  <a class="nav-btn" id="nav-host-analysis" href="#host-analysis" data-page="host-analysis">Host分析</a>
+  <a class="nav-btn" id="nav-vllm-model-visualize" href="#vllm-model-visualize" data-page="vllm-model-visualize">模型结构分析</a>
+  <a class="nav-btn" id="nav-community-daily" href="#community-daily" data-page="community-daily">社区日报</a>
+  <a class="nav-btn" id="nav-guide" href="#guide" data-page="guide">使用说明和案例</a>
+  <p class="nav-note">Profiling / 显存 / 调度 / Host 都在浏览器本地解析，不上传原始文件。右侧助手跨页面常驻。</p>
+</aside>
+
+<div id="pae-main">
+  <header id="topbar">
+    <button id="btnNavToggle" type="button" title="隐藏侧栏" aria-controls="pae-nav" aria-expanded="true"><span class="nav-toggle-ic" aria-hidden="true"></span></button>
+    <div class="logo"><span class="ic">AI</span><span id="topTitle">工作台</span></div>
+    <div class="tb-right">
+      <button id="btnFeedback" type="button" title="意见反馈">意见反馈</button>
+      <button id="btnThemeToggle" type="button" title="切换到深色主题" aria-label="切换主题"><span class="theme-toggle-ic" aria-hidden="true"></span><span class="theme-toggle-label">浅色</span></button>
+      <button id="btnChatToggle" type="button" title="隐藏分析助手" aria-controls="chat" aria-expanded="true">分析助手</button>
+    </div>
+  </header>
+
+  <div id="stage">
+    <section id="view-home" class="view is-on" data-page="home">
+      <div class="home-hero">
+        <div class="home-hero-top">
+          <div class="kicker">WORKSPACE</div>
+          <p id="homeVisitStats" class="home-visit-stats" hidden></p>
+        </div>
+        <h1>工作台</h1>
+        <p>每个框是一组相关联的数据。右边一格的 + 新建数据组；框内用弹窗添加 Profiling、服务化日志、请求分布图、实测结果或 Host CPU trace。同一时间只有一组生效。</p>
+        <p class="home-guide-link"><a href="#guide" data-page="guide">使用说明和案例</a></p>
+      </div>
+      <div class="home-groups" id="groupBar">
+        <div class="home-groups-track">
+          <div id="groupCards" class="home-groups-cards"></div>
+          <button type="button" class="home-group-add" id="btnGroupNew" title="新建数据组" aria-label="新建数据组">+</button>
+          <p id="groupHint" class="home-group-hint">点击左侧 + 新建数据组，再在框内添加数据源。</p>
+        </div>
+      </div>
+      <div id="mountPanel" class="home-import" hidden>
+        <div class="home-import-head">
+          <div class="home-import-title">
+            <span class="home-import-dot" aria-hidden="true"></span>
+            <strong id="mountStatus">准备中</strong>
+          </div>
+          <button type="button" class="home-import-close" id="btnMountDismiss" title="收起" aria-label="收起">✕</button>
+        </div>
+        <div id="mountProg" class="home-import-prog" hidden>
+          <div class="home-import-bar"><i id="mountBar"></i></div>
+          <span id="mountProgMsg" class="home-import-phase"></span>
+        </div>
+        <div id="mountLog" class="home-import-log" hidden></div>
+      </div>
+      <div id="groupModal" class="home-modal" hidden>
+        <div class="home-modal-backdrop" data-close="1"></div>
+        <div class="home-modal-box" role="dialog" aria-modal="true" aria-labelledby="groupModalTitle">
+          <h3 id="groupModalTitle"></h3>
+          <div id="groupModalBody"></div>
+          <div id="groupModalActions" class="home-modal-actions"></div>
+        </div>
+      </div>
+      <div class="home-mount-hidden" id="homeMounts">
+      <div class="home-mount" id="homeMount">
+        <div class="home-mount-head">
+          <h2>本组 Profiling</h2>
+          <button type="button" class="primary" id="btnMountProfiling">挂载目录</button>
+        </div>
+        <div id="mountList" class="home-mount-list"></div>
+      </div>
+      <div class="home-mount" id="homeMountSched">
+        <div class="home-mount-head">
+          <h2>本组调度数据</h2>
+        </div>
+        <div class="pdModeRow">
+          <span class="pdModeLabel">部署形态</span>
+          <div class="pdSeg" role="group" aria-label="部署形态">
+            <label><input type="radio" name="schedPdMode" value="colocated" checked><span>PD混部</span></label>
+            <label><input type="radio" name="schedPdMode" value="disagg"><span>PD分离</span></label>
+          </div>
+        </div>
+        <div class="home-dz-row">
+          <div id="schedLogColocated">
+            <div class="home-dz" id="dropSchedLog">
+              <button type="button" class="dzClear" id="clearSchedLog" hidden title="清除已挂载的服务化日志">✕ 清除</button>
+              <b>服务化日志</b>
+              <div class="hint">拖放或点击 · vLLM / vLLM-Ascend 启动完整日志（.log / .txt，需含 max_num_batched_tokens 等行）</div>
+              <div class="dzFile" id="dzFileSchedLog" hidden></div>
+            </div>
+            <input type="file" id="fileSchedLog" hidden>
+          </div>
+          <div id="schedLogDisagg" hidden>
+            <div class="home-dz" id="dropSchedLogP">
+              <button type="button" class="dzClear" id="clearSchedLogP" hidden title="清除已挂载的 P 节点日志">✕ 清除</button>
+              <b>P 节点日志</b>
+              <div class="hint">拖放或点击 · Prefill 节点启动完整日志（.log / .txt）</div>
+              <div class="dzFile" id="dzFileSchedLogP" hidden></div>
+            </div>
+            <input type="file" id="fileSchedLogP" hidden>
+            <div class="home-dz" id="dropSchedLogD">
+              <button type="button" class="dzClear" id="clearSchedLogD" hidden title="清除已挂载的 D 节点日志">✕ 清除</button>
+              <b>D 节点日志</b>
+              <div class="hint">拖放或点击 · Decode 节点启动完整日志（.log / .txt）</div>
+              <div class="dzFile" id="dzFileSchedLogD" hidden></div>
+            </div>
+            <input type="file" id="fileSchedLogD" hidden>
+          </div>
+          <div class="home-dz" id="dropSchedPlot">
+            <button type="button" class="dzClear" id="clearSchedPlot" hidden title="清除已挂载的请求分布图">✕ 清除</button>
+            <b>请求分布图</b>
+            <div class="hint">拖放或点击 · aisbench 导出的 Plotly HTML（不是截图）</div>
+            <div class="dzFile" id="dzFileSchedPlot" hidden></div>
+          </div>
+          <input type="file" id="fileSchedPlot" hidden accept=".html,.htm">
+          <div class="home-dz" id="dropSchedStats">
+            <button type="button" class="dzClear" id="clearSchedStats" hidden title="清除已挂载的实测结果">✕ 清除</button>
+            <b>实测结果</b>
+            <div class="hint">拖放或点击 · aisbench 打屏 / 汇总文本（.log / .md / .txt），不要用图片</div>
+            <div class="dzFile" id="dzFileSchedStats" hidden></div>
+          </div>
+          <input type="file" id="fileSchedStats" hidden accept=".txt,.log,.md,.markdown,.csv">
+          <input type="file" id="fileHostTrace" hidden>
+        </div>
+        <p id="schedMountStatus" class="home-mount-status"></p>
+      </div>
+      </div>
+      <div class="home-grid">
+        <button type="button" class="home-card" data-page="workload-analysis">
+          <div class="home-card-top">
+            <span class="home-icon">负载</span>
+            <span class="home-badge">本地解析</span>
+          </div>
+          <div class="home-name">AI负载分析</div>
+          <p>查看当前数据组已挂载的 Profiling：模型分层与算子耗时。</p>
+          <p class="home-open">打开</p>
+        </button>
+        <button type="button" class="home-card" data-page="kv-calculator">
+          <div class="home-card-top">
+            <span class="home-icon mem">显存</span>
+            <span class="home-badge">内嵌工具</span>
+          </div>
+          <div class="home-name">显存计算</div>
+          <p>本地估算每 rank 可用 KV、权重与并发。当前数据组挂载 Profiling 后可预填模型。</p>
+          <p class="home-open">打开</p>
+        </button>
+        <button type="button" class="home-card" data-page="vllm-scheduler">
+          <div class="home-card-top">
+            <span class="home-icon sched">调度</span>
+            <span class="home-badge">内嵌工具</span>
+          </div>
+          <div class="home-name">调度仿真</div>
+          <p>当前数据组挂载分布图后，调节 mnbt / mns 看 TTFT、TPOT。</p>
+          <p class="home-open">打开</p>
+        </button>
+        <button type="button" class="home-card" data-page="vllm-model-visualize">
+          <div class="home-card-top">
+            <span class="home-icon path">模型</span>
+            <span class="home-badge">源码路径</span>
+          </div>
+          <div class="home-name">模型结构分析</div>
+          <p>按模型和 vllm-ascend 版本查看算子路径。当前是 GLM5.2 / GLM5.3。</p>
+          <p class="home-open">打开</p>
+        </button>
+        <button type="button" class="home-card" data-page="community-daily">
+          <div class="home-card-top">
+            <span class="home-icon daily">日报</span>
+            <span class="home-badge">新页面</span>
+          </div>
+          <div class="home-name">社区日报</div>
+          <p>按模型和版本看 vLLM-Ascend 发布说明，以及每天 07:00 发布的 PR / Issue 进展。</p>
+          <p class="home-open">打开</p>
+        </button>
+        <button type="button" class="home-card" data-page="host-analysis">
+          <div class="home-card-top">
+            <span class="home-icon host">Host</span>
+            <span class="home-badge">选文件</span>
+          </div>
+          <div class="home-name">Host分析</div>
+          <p>从本机精确选 ftrace / cpu_trace_all / xlsx，查看线程 Top N 与打断、迁移。</p>
+          <p class="home-open">打开</p>
+        </button>
+      </div>
+    </section>
+    <section id="view-workload-analysis" class="view" data-page="workload-analysis" hidden>
+      <iframe id="frame-workload" title="AI负载分析" src="about:blank"></iframe>
+    </section>
+    <section id="view-kv-calculator" class="view" data-page="kv-calculator" hidden>
+      <iframe id="frame-kv" title="显存计算" src="about:blank"></iframe>
+    </section>
+    <section id="view-vllm-scheduler" class="view" data-page="vllm-scheduler" hidden>
+      <iframe id="frame-scheduler" title="调度仿真" src="about:blank"></iframe>
+    </section>
+    <section id="view-vllm-model-visualize" class="view" data-page="vllm-model-visualize" hidden>
+      <iframe id="frame-model" title="模型结构分析" src="about:blank"></iframe>
+    </section>
+    <section id="view-community-daily" class="view" data-page="community-daily" hidden>
+      <iframe id="frame-daily" title="社区日报" src="about:blank"></iframe>
+    </section>
+    <section id="view-host-analysis" class="view" data-page="host-analysis" hidden>
+      <iframe id="frame-host" title="Host分析" src="about:blank"></iframe>
+    </section>
+    <section id="view-guide" class="view" data-page="guide" hidden>
+      <iframe id="frame-guide" title="使用说明和案例" src="about:blank"></iframe>
+    </section>
+  </div>
+</div>
+
+<aside id="chat">
+  <div id="chatResize" role="separator" aria-orientation="vertical" aria-label="拖动调整对话宽度" title="拖动调整宽度"></div>
+  <div class="chat-head">
+    <div class="chat-head-brand">
+      <span class="chat-head-mark" aria-hidden="true"></span>
+      <div class="chat-head-titles">
+        <strong class="chat-head-title">分析助手</strong>
+        <span id="chatScope" class="chat-scope"></span>
+      </div>
+    </div>
+    <button type="button" id="btnChatHide" title="隐藏分析助手" aria-label="隐藏分析助手">✕</button>
+  </div>
+  <div id="chatMount"></div>
+  <div id="agentRiskBlock" class="chat-risk-block" hidden>
+    <p>须知晓外网分析风险后才能使用分析助手。</p>
+    <button type="button" id="btnAgentRiskRetry" class="primary">知晓风险并继续</button>
+  </div>
+</aside>
+
+<div id="agentRiskModal" class="home-modal" hidden>
+  <div class="home-modal-backdrop" aria-hidden="true"></div>
+  <div class="home-modal-box feedback-modal-box" role="dialog" aria-modal="true" aria-labelledby="agentRiskTitle">
+    <h3 id="agentRiskTitle">使用分析助手前请确认</h3>
+    <p>提问时会把<strong>当前数据组快照</strong>发给外网大模型（含 Profiling 算子名、耗时等<strong>聚合结果</strong>，以及助手 tool 返回）。</p>
+    <p>原始 Profiling CSV / 日志原文留在浏览器，不上传。</p>
+    <p>不知晓上述风险则<strong>不能使用</strong>分析助手。</p>
+    <div class="home-modal-actions">
+      <button type="button" id="btnAgentRiskDecline">暂不使用</button>
+      <button type="button" id="btnAgentRiskAccept" class="primary">知晓风险并继续</button>
+    </div>
+  </div>
+</div>
+
+<div id="feedbackModal" class="home-modal" hidden>
+  <div class="home-modal-backdrop" data-fb-close="1"></div>
+  <div class="home-modal-box feedback-modal-box" role="dialog" aria-modal="true" aria-labelledby="feedbackTitle">
+    <h3 id="feedbackTitle">意见反馈</h3>
+    <p>遇到问题或有改进建议，欢迎告诉我们。内容仅供运维查看，不会上传你的 Profiling 数据。</p>
+    <form id="feedbackForm" class="feedback-form">
+      <label class="feedback-label">类型
+        <select id="feedbackKind" name="kind" required>
+          <option value="problem">问题</option>
+          <option value="suggestion">建议</option>
+        </select>
+      </label>
+      <label class="feedback-label">正文
+        <textarea id="feedbackBody" name="body" rows="5" maxlength="2000" required placeholder="请简要描述问题或建议"></textarea>
+      </label>
+      <label class="feedback-label">联系方式（可选）
+        <input id="feedbackContact" name="contact" type="text" maxlength="120" placeholder="邮箱 / 工号等">
+      </label>
+      <p id="feedbackMsg" class="feedback-msg" hidden></p>
+      <div class="home-modal-actions">
+        <button type="button" id="feedbackCancel" data-fb-close="1">取消</button>
+        <button type="submit" id="feedbackSubmit" class="primary">提交</button>
+      </div>
+    </form>
+  </div>
+</div>
+</div>
+
+<script src="pae-base.js"></script>
+<script src="shell.js?v=4"></script>
+<script src="../agent/md.js?v=2"></script>
+<script src="../agent/dist/agent.bundle.js?v=5" defer></script>
+</body>
+</html>

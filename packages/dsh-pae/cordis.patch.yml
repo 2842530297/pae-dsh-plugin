@@ -1,0 +1,4 @@
+- insert:
+    - id: pae-engine
+      name: '@local/dsh-pae'
+      config: {}

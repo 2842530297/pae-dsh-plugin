@@ -1,0 +1,34 @@
+# 运行时生成
+tmp/charts/
+tmp/*.log
+
+# 内部开发文档与测试（上架公开仓库时排除）
+dev/
+
+# 迁移期诊断/验证脚本（引用工作区外 .dsh-migration 与本机路径，不随公开仓库分发）
+packages/engine/scripts/*
+!packages/engine/scripts/export-structure.js
+
+# Node
+node_modules/
+*.log
+npm-debug.log*
+
+# Python
+__pycache__/
+*.pyc
+
+# 环境与密钥
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+
+# 操作系统
+Thumbs.db
+.DS_Store
+
+# DSH 本地状态
+*.pae/
+groups.json

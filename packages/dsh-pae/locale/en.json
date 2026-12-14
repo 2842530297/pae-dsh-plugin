@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Ascend workload analysis",
+    "description": "Local Ascend profiling, KV cache memory, scheduler simulation and host trace analysis for DeepSeek Harness. Raw files stay on the machine.",
+    "detail": "docs/DETAIL.md"
+  }
+}

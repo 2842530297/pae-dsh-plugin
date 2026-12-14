@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "昇腾负载分析平台",
+    "description": "在 DeepSeek Harness 内本地解析昇腾 Profiling、显存/KV Cache、调度仿真与 Host 线程分析，原始文件不出本机。",
+    "detail": "docs/DETAIL.md"
+  }
+}

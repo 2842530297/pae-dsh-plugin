@@ -1,0 +1,23 @@
+{
+  "name": "@pae/engine",
+  "version": "0.2.0",
+  "description": "AI可视化负载分析平台计算内核：复用原前端引擎（Node 双挂载），框架无关，供 DSH bundle / MCP 复用",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "bin": {
+    "pae-structure-export": "./scripts/export-structure.js"
+  },
+  "files": [
+    "src",
+    "scripts/export-structure.js",
+    "mcp",
+    "README.md"
+  ],
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["ascend", "npu", "vllm", "profiling", "kv-cache", "scheduler", "analysis"]
+}

@@ -1,0 +1,7 @@
+{
+  "name": "@pae/frontend-bundle",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "description": "AI 负载分析平台前端纯计算源码（随 bundle 分发，CommonJS）"
+}
