@@ -1,0 +1,59 @@
+{
+  "format": 1,
+  "title": {
+    "en": "Ascend Workload Analysis Platform",
+    "zh": "昇腾负载分析平台"
+  },
+  "description": {
+    "en": "DSH plugin for local Ascend NPU workload analysis: Profiling, KV Cache, scheduler simulation, host trace, community daily, model structure.",
+    "zh": "在 DeepSeek Harness 内本地解析昇腾 NPU 负载：Profiling / 显存 / 调度仿真 / Host 分析 / 社区日报 / 模型结构。"
+  },
+  "metadata": {
+    "categories": {
+      "analysis": {
+        "title": { "en": "Analysis", "zh": "分析" }
+      }
+    },
+    "labels": {
+      "ascend": {
+        "title": { "en": "Ascend NPU", "zh": "昇腾 NPU" }
+      }
+    }
+  },
+  "plugins": [
+    {
+      "name": "@pae/dsh-pae",
+      "title": { "en": "Ascend Workload Analysis Platform", "zh": "昇腾负载分析平台" },
+      "description": {
+        "en": "Analyze Ascend NPU workloads locally in DSH: profiling hot ops, KV cache estimation, scheduler what-if, host thread analysis. Raw files never leave the machine.",
+        "zh": "在 DSH 内本地分析昇腾 NPU 负载：热算子、KV Cache 估算、调度仿真、Host 线程分析。原始文件不出本机。"
+      },
+      "icon": "icons/dsh-pae.svg",
+      "author": "永雏塔菲喵",
+      "homepage": "https://github.com/2842530297/pae-dsh-plugin",
+      "repository": {
+        "url": "https://github.com/2842530297/pae-dsh-plugin",
+        "directory": "packages/dsh-pae"
+      },
+      "metadata": {
+        "category": "analysis",
+        "labels": ["ascend"]
+      },
+      "versions": [
+        {
+          "version": "0.1.0",
+          "publishTimestamp": 1797255682,
+          "source": {
+            "type": "git",
+            "url": "https://github.com/2842530297/pae-dsh-plugin",
+            "commit": "bf72f1d1d37ffbf66e6b0c1ccb518953c777b063",
+            "path": "packages/dsh-pae"
+          },
+          "engines": {
+            "dsh": "^0.3.0-rc.1"
+          }
+        }
+      ]
+    }
+  ]
+}
