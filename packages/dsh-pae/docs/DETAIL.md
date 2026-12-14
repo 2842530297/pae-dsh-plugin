@@ -20,7 +20,7 @@
 
 ## 安装形态
 
-本包是 DSH bundle（`@local/dsh-pae`）。它依赖同目录树内的计算内核 `packages/engine` 与前端源码 `frontend/`，因此**必须从本分发目录内的 `packages/dsh-pae` 安装**（见分发根目录 README.md 的安装步骤），不能单独拷走 `packages/dsh-pae`。
+本包是 DSH bundle（`@pae/dsh-pae`），自包含：计算内核 `engine/` 与前端纯计算源码 `frontend/` 已随包分发，可直接作为 bundle 安装（本地目录安装或 Git 源安装）。
 
 ## 限制
 

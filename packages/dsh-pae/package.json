@@ -1,8 +1,9 @@
 {
-  "name": "@local/dsh-pae",
+  "name": "@pae/dsh-pae",
   "version": "0.1.0",
   "type": "module",
   "description": "AI可视化负载分析平台 DSH 集成：本地解析昇腾 Profiling / 显存 / 调度 / Host trace",
+  "license": "MIT",
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",

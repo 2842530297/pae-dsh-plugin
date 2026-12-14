@@ -1,12 +1,12 @@
-// @local/dsh-pae —— Client UI：侧边栏入口「AI 负载分析平台」+ 全屏六模块可视化看板。
+// @pae/dsh-pae —— Client UI：侧边栏入口「AI 负载分析平台」+ 全屏六模块可视化看板。
 // 对标 dsh-ssh-manage 的「SSH 主机」：sidebar.panellist 入口 + main slot 全屏页面。
 // 图表用 React + SVG/CSS 直接画（继承主题），数据全部经 host 侧 /pae-dashboard/* 路由从内核取，不编造数值。
 window.__ModuleLoader__.load({
-  id: '@local/dsh-pae',
+  id: '@pae/dsh-pae',
   factory(require) {
     const React = require('react')
     const h = React.createElement
-    const NS = '@local/dsh-pae'
+    const NS = '@pae/dsh-pae'
     const PANEL_ID = 'pae-dashboard'
     const STATE_ROUTE = '/pae-dashboard/state'
     const ACTION_ROUTE = '/pae-dashboard/action'
@@ -5916,7 +5916,7 @@ body[data-ds-dark-theme] .pae-root{
     class UiErrorBoundary extends React.Component {
       constructor(props) { super(props); this.state = { error: null }; this.retry = this.retry.bind(this) }
       static getDerivedStateFromError(error) { return { error } }
-      componentDidCatch(error) { console.error('@local/dsh-pae: interface error', error) }
+      componentDidCatch(error) { console.error('@pae/dsh-pae: interface error', error) }
       retry() { this.setState({ error: null }) }
       render() {
         if (!this.state.error) return this.props.children
@@ -5933,8 +5933,8 @@ body[data-ds-dark-theme] .pae-root{
     function PanelIcon({ size }) { return h(IconPanel, { size: typeof size === 'number' && size > 0 ? size : 18 }) }
 
     function apply(ctx) {
-      ctx.effect(() => ctx.locale.register(NS, 'zh', ZH), '@local/dsh-pae: zh dictionary')
-      ctx.effect(() => ctx.locale.register(NS, 'en', EN), '@local/dsh-pae: en dictionary')
+    ctx.effect(() => ctx.locale.register(NS, 'zh', ZH), '@pae/dsh-pae: zh dictionary')
+    ctx.effect(() => ctx.locale.register(NS, 'en', EN), '@pae/dsh-pae: en dictionary')
       const t = ctx.locale.bind(NS)
       const BoundPage = (props) => h(UiErrorBoundary, { title: t('common.uiError'), retryLabel: t('common.retry') }, h(App, Object.assign({}, props, { ctx })))
       ctx.slots.inject('main', () => ctx.slots.register({ name: 'main', key: PANEL_ID, locale: NS }, BoundPage))

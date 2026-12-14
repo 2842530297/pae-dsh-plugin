@@ -1,4 +1,4 @@
-// @local/dsh-pae —— Host 插件：向 DeepSeek Harness 注册负载分析工具（复用 @pae/engine）。
+// @pae/dsh-pae —— Host 插件：向 DeepSeek Harness 注册负载分析工具（复用 @pae/engine）。
 // 说明：本地 link 安装时，bundle 的 index.js 留在 workspace，无法经 npm node_modules
 // 解析 DSH 内部包 / file: 依赖，因此这里：
 //   1) 手写 ToolDefinition（parameters 用 JSON Schema，output.schema 用宽松空 schema），
@@ -1256,7 +1256,7 @@ export function apply(ctx) {
   ctx.tools.register(structureTool());
 
   if (typeof ctx.webServer?.register !== 'function') {
-    throw new Error('@local/dsh-pae requires DeepSeek Harness >=0.2.1-rc.3: ctx.webServer.register is unavailable.');
+    throw new Error('@pae/dsh-pae requires DeepSeek Harness >=0.2.1-rc.3: ctx.webServer.register is unavailable.');
   }
 
   ctx.effect(
